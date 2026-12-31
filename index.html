@@ -1,98 +1,45 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>JOJO BOT — ICT Data Monitor</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JOJO BOT — Stage 2</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#142136;--line:#2a3b54;--muted:#9aabc2;--text:#edf4ff;--green:#86efac;--amber:#fcd34d;--red:#fca5a5}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#090f1b 65%);font:14px system-ui;color:var(--text)}
-main{max-width:1000px;margin:auto;padding:20px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:24px;letter-spacing:.08em;margin:0}.muted{color:var(--muted);font-size:12px;line-height:1.5}
-.pill{border:1px solid #805f22;color:var(--amber);border-radius:99px;padding:7px 11px;font-size:11px;font-weight:700}
-.notice{background:#17283a;border:1px solid #294a65;border-radius:13px;padding:12px;margin:16px 0;line-height:1.5}
-h2{font-size:16px;margin:22px 0 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.pair{font-size:16px;font-weight:750}.tag{font-size:11px;color:#b9d9ff;background:#203751;padding:4px 7px;border-radius:7px}
-.price{font-size:19px;font-weight:750;margin:8px 0 3px;font-variant-numeric:tabular-nums}.detail{font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}td{padding:5px 2px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
-button{background:#1e789d;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:700;margin:12px 0}
-footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.55}
-@media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:16px 11px 30px}}
-</style>
-</head>
-<body><main>
-<header class="top"><div><h1>JOJO BOT</h1><div class="muted">ICT strategy · candle data verification</div></div><div class="pill" id="status">● CONNECTING</div></header>
-<div class="notice"><strong>Stage 1 — Market data.</strong> This page checks M15, H1, H4 and D1 candles for your four pairs. It is a data monitor only: it does not yet confirm ICT setups, generate trade signals or place trades.</div>
-<div class="row"><h2>Multi-timeframe candles</h2><span class="muted">Closed candles only</span></div>
-<section class="grid" id="cards"></section>
-<button id="refresh">Refresh candle data</button>
-<div class="muted" id="updated">Waiting for first update…</div>
-<h2>What happens next</h2>
-<div class="card detail">
-1. Verify candle data for every pair and timeframe.<br>
-2. Calculate previous-day and previous-week highs/lows and confirmed swing levels.<br>
-3. Add your 4H sweep/BOS setup tracking and invalidation rules.<br>
-4. Add M15 sweep, MSS, displacement, FVG and first 50% retracement monitoring.<br>
-5. Test signals against historical candles before considering execution.
-</div>
-<footer>Source: biquote public OHLC API. Bars are built from mid prices and stamped in UTC. The current unfinished candle is excluded from the displayed last-closed candle. Daily bars can support weekly/monthly context aggregation, but the data must be checked against your Valetax broker before relying on levels. Public third-party data can differ from broker data.</footer>
-</main>
-<script>
-const pairs=['EURUSD','GBPUSD','USDCAD','NZDCHF'];
-const frames=[['15m','M15'],['1h','H1'],['4h','H4'],['1d','D1']];
-const cards=document.getElementById('cards');
-const status=document.getElementById('status');
-const updated=document.getElementById('updated');
-function makeCards(){
- cards.innerHTML='';
- for(const p of pairs)for(const [tf,label] of frames){
-  const d=document.createElement('div');d.className='card';d.id='c-'+p+'-'+tf;
-  d.innerHTML='<div class="row"><span class="pair">'+p+'</span><span class="tag">'+label+'</span></div><div class="price">Loading…</div><div class="detail">Requesting candles</div>';
-  cards.appendChild(d);
- }
-}
-function fmt(x){return typeof x==='number'?x.toFixed(5):'—';}
-function render(p,tf,bars){
- const el=document.getElementById('c-'+p+'-'+tf);
- const price=el.querySelector('.price'),detail=el.querySelector('.detail');
- if(!Array.isArray(bars)||!bars.length){price.textContent='No candles';detail.textContent='No bar data returned';return false;}
- const closed=bars.filter(b=>!b.isOpen);
- if(!closed.length){price.textContent='No closed candle';detail.textContent='Waiting for a candle to close';return false;}
- const b=closed[0];
- price.textContent='Close '+fmt(b.close);
- const dt=b.openTime?new Date(b.openTime).toLocaleString():'Time unavailable';
- detail.innerHTML='Open '+fmt(b.open)+' · High '+fmt(b.high)+'<br>Low '+fmt(b.low)+' · '+dt;
- return true;
-}
-async function load(){
- status.textContent='● LOADING CANDLES';let ok=0,total=0;
- const jobs=[];
- for(const p of pairs)for(const [tf] of frames){
-  jobs.push((async()=>{
-   total++;
-   try{
-    const url='https://biquote.io/api/'+p+'/ohlc?interval='+tf+'&limit=5';
-    const r=await fetch(url,{cache:'no-store'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const data=await r.json();
-    const bars=Array.isArray(data)?data:data.bars;
-    if(render(p,tf,bars))ok++;
-   }catch(e){
-    const el=document.getElementById('c-'+p+'-'+tf);
-    el.querySelector('.price').textContent='Feed error';
-    el.querySelector('.detail').textContent=e.message;
-   }
-  })());
- }
- await Promise.all(jobs);
- status.textContent=ok===total?'● CANDLE DATA RECEIVED':ok?'● PARTIAL CANDLE DATA':'● DATA ERROR';
- status.style.color=ok?'var(--green)':'var(--red)';
- updated.textContent='Checked '+new Date().toLocaleString()+' · '+ok+' of '+total+' timeframe feeds returned a closed candle.';
-}
-makeCards();
-document.getElementById('refresh').addEventListener('click',load);
-load();
+:root{color-scheme:dark;--p:#142136;--l:#2a3b54;--m:#9aabc2;--t:#edf4ff;--g:#86efac;--a:#fcd34d;--r:#fca5a5}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:var(--t);font:14px system-ui}main{max-width:1000px;margin:auto;padding:18px 13px 35px}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:24px;margin:0;letter-spacing:.07em}h2{font-size:16px;margin:22px 0 10px}
+small,.muted{color:var(--m);font-size:12px;line-height:1.5}.status,.tag{border:1px solid #805f22;color:var(--a);border-radius:20px;padding:6px 10px;font-size:11px}
+.notice,.card{background:var(--p);border:1px solid var(--l);border-radius:13px;padding:12px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair{font-size:16px;font-weight:750}.detail{font-size:12px;line-height:1.55;color:var(--m);overflow-wrap:anywhere}.level{font-weight:700;color:var(--t);margin:8px 0}
+table{width:100%;border-collapse:collapse}td{padding:6px 2px;border-bottom:1px solid var(--l)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+button{background:#1e789d;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:700;margin:12px 0}footer{font-size:11px;color:var(--m);line-height:1.5;margin-top:20px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div><h1>JOJO BOT</h1><small>ICT strategy · liquidity & 4H structure — Stage 2</small></div><div class="status" id="status">● LOADING HISTORY</div></header>
+<div class="notice"><b>Stage 2 — Levels and structure.</b> This preview calculates previous completed UTC daily/weekly highs and lows and shows provisional 4H close-break candidates. It is analysis only, not a trade signal or execution engine.</div>
+<h2>Liquidity levels</h2><section class="grid" id="levels"></section>
+<h2>4H structure candidates</h2><section class="grid" id="structure"></section>
+<button id="refresh">Refresh analysis</button><div class="muted" id="updated">Waiting for data…</div>
+<footer>Important: UTC day/week boundaries may differ from Valetax server time. The 4H check below is a provisional close beyond the fetched prior range, not the final user-defined BOS detector. The displayed origin is the extreme in the fetched history, not yet a verified protected swing. Equal highs/lows, sweep persistence/invalidation and the final origin algorithm are not yet implemented. Verify all levels against Valetax before relying on them. No trades are placed.</footer>
+</main><script>
+const PAIRS=['EURUSD','GBPUSD','USDCAD','NZDCHF'], levels=document.getElementById('levels'), structure=document.getElementById('structure');
+const statusEl=document.getElementById('status'), updated=document.getElementById('updated');
+const fmt=n=>Number.isFinite(n)?n.toFixed(5):'—';
+function makeCard(id,p,tag){let e=document.createElement('div');e.className='card';e.id=id;e.innerHTML='<div class="row"><b class="pair">'+p+'</b><span class="tag">'+tag+'</span></div><div class="detail">Loading…</div>';return e;}
+function parseBars(x){let a=Array.isArray(x)?x:x?.bars||x?.data||[];return a.map(b=>({open:+b.open,high:+b.high,low:+b.low,close:+b.close,time:+(b.openTime??b.timestamp??b.time),isOpen:!!b.isOpen})).filter(b=>[b.open,b.high,b.low,b.close,b.time].every(Number.isFinite)&&!b.isOpen).sort((a,b)=>a.time-b.time);}
+async function getBars(p,tf,n){let r=await fetch('https://biquote.io/api/'+p+'/ohlc?interval='+tf+'&limit='+n,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return parseBars(await r.json());}
+function dateKey(t){return new Date(t).toISOString().slice(0,10);}
+function levelsFrom(d){let days=new Map();for(let b of d){let k=dateKey(b.time),v=days.get(k)||{high:-Infinity,low:Infinity};v.high=Math.max(v.high,b.high);v.low=Math.min(v.low,b.low);days.set(k,v);}
+let a=[...days.entries()].sort((x,y)=>x[0].localeCompare(y[0]));let pd=a.length>1?a[a.length-2]:null;
+let weeks=new Map();for(let [k,v] of a){let dt=new Date(k+'T00:00:00Z'),m=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate()-((dt.getUTCDay()+6)%7))),wk=dateKey(m.getTime());let w=weeks.get(wk)||{high:-Infinity,low:Infinity};w.high=Math.max(w.high,v.high);w.low=Math.min(w.low,v.low);weeks.set(wk,w);}
+let w=[...weeks.entries()].sort((x,y)=>x[0].localeCompare(y[0])),pw=w.length>1?w[w.length-2]:null;return {pd,pw};}
+function structureCheck(b){if(b.length<3)return {text:'Not enough 4H history'};let prev=b.slice(0,-1),last=b[b.length-1],hi=Math.max(...prev.map(x=>x.high)),lo=Math.min(...prev.map(x=>x.low));
+if(last.close>hi){let origin=prev.reduce((x,y)=>y.low<x.low?y:x);return {text:'Bullish close-break candidate',origin:origin.low,level:hi,close:last.close,extra:'Provisional origin: lowest low in fetched prior bars.'};}
+if(last.close<lo){let origin=prev.reduce((x,y)=>y.high>x.high?y:x);return {text:'Bearish close-break candidate',origin:origin.high,level:lo,close:last.close,extra:'Provisional origin: highest high in fetched prior bars.'};}
+return {text:'No latest 4H close-break',hi,lo,close:last.close,extra:'Line-style confirmation uses the closed candle close, not its wick.'};}
+async function load(){statusEl.textContent='● LOADING HISTORY';levels.innerHTML='';structure.innerHTML='';let ok=0,errors=[];
+for(let p of PAIRS){levels.appendChild(makeCard('l-'+p,p,'DAILY / WEEKLY'));structure.appendChild(makeCard('s-'+p,p,'4H CLOSE CHECK'));}
+await Promise.all(PAIRS.map(async p=>{try{let [d,h]=await Promise.all([getBars(p,'1d',500),getBars(p,'4h',180)]),lv=levelsFrom(d),c=structureCheck(h);
+document.querySelector('#l-'+p+' .detail').innerHTML=lv.pd?'<table><tr><td>Previous day high</td><td>'+fmt(lv.pd[1].high)+'</td></tr><tr><td>Previous day low</td><td>'+fmt(lv.pd[1].low)+'</td></tr><tr><td>Previous week high</td><td>'+fmt(lv.pw?.[1].high)+'</td></tr><tr><td>Previous week low</td><td>'+fmt(lv.pw?.[1].low)+'</td></tr></table><small>Prior day '+lv.pd[0]+' · prior week starts '+(lv.pw?.[0]||'not available')+'</small>':'Not enough daily bars';
+document.querySelector('#s-'+p+' .detail').innerHTML='<div class="level">'+c.text+'</div>'+(c.origin!==undefined?'<div>Move origin: <b>'+fmt(c.origin)+'</b></div><div>Broken level: '+fmt(c.level)+'</div>':'<div>Prior range high: '+fmt(c.hi)+'</div><div>Prior range low: '+fmt(c.lo)+'</div>')+'<div>Last closed 4H close: '+fmt(c.close)+'</div><small>'+c.extra+'</small>';ok++;
+}catch(e){errors.push(p+': '+e.message);document.querySelector('#l-'+p+' .detail').textContent='Feed error: '+e.message;document.querySelector('#s-'+p+' .detail').textContent='Feed error: '+e.message;}}));
+statusEl.textContent=ok===4?'● HISTORY RECEIVED':ok?'● PARTIAL HISTORY':'● DATA ERROR';statusEl.style.color=ok?'var(--g)':'var(--r)';
+updated.textContent='Updated '+new Date().toLocaleString()+' · '+ok+'/4 pairs returned history.'+(errors.length?' '+errors.join('; '):'');}
+document.getElementById('refresh').addEventListener('click',load);load();
 </script></body></html>
