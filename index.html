@@ -4,56 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>JOJO BOT — Live Price Monitor</title>
+<title>JOJO BOT — ICT Data Monitor</title>
 <style>
-:root{color-scheme:dark;--panel:#131e30;--line:#26364d;--muted:#9aabc2;--text:#edf4ff;--amber:#fcd34d;--green:#86efac;--red:#fca5a5}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#090f1b 60%);font:15px system-ui;color:var(--text)}
-main{max-width:920px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:25px;letter-spacing:.08em;margin:0}.sub,.small{color:var(--muted);font-size:13px;line-height:1.5}
-.status{border:1px solid #805f22;color:var(--amber);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700}
-.notice{margin:18px 0;padding:13px 14px;background:#17283a;border:1px solid #294a65;border-radius:13px;line-height:1.45;color:#d7edff}
-h2{font-size:16px;margin:23px 0 11px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}
-.pair{font-weight:750;font-size:17px}.price{font-size:23px;font-weight:750;margin:8px 0 2px;font-variant-numeric:tabular-nums}
-.meta{font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
-button{border:0;background:#1e789d;color:white;border-radius:10px;padding:10px 14px;font-weight:700;margin-top:9px}
-footer{margin-top:24px;color:var(--muted);font-size:11px;line-height:1.5}
-@media(max-width:520px){.grid{grid-template-columns:1fr}main{padding:18px 13px 30px}}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142136;--line:#2a3b54;--muted:#9aabc2;--text:#edf4ff;--green:#86efac;--amber:#fcd34d;--red:#fca5a5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#090f1b 65%);font:14px system-ui;color:var(--text)}
+main{max-width:1000px;margin:auto;padding:20px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;letter-spacing:.08em;margin:0}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.pill{border:1px solid #805f22;color:var(--amber);border-radius:99px;padding:7px 11px;font-size:11px;font-weight:700}
+.notice{background:#17283a;border:1px solid #294a65;border-radius:13px;padding:12px;margin:16px 0;line-height:1.5}
+h2{font-size:16px;margin:22px 0 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.pair{font-size:16px;font-weight:750}.tag{font-size:11px;color:#b9d9ff;background:#203751;padding:4px 7px;border-radius:7px}
+.price{font-size:19px;font-weight:750;margin:8px 0 3px;font-variant-numeric:tabular-nums}.detail{font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}td{padding:5px 2px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+button{background:#1e789d;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:700;margin:12px 0}
+footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.55}
+@media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:16px 11px 30px}}
 </style>
 </head>
 <body><main>
-<header class="top"><div><h1>JOJO BOT</h1><div class="sub">ICT strategy · multi-pair price monitor</div></div><div id="status" class="status">● CONNECTING…</div></header>
-<div class="notice"><strong>Market data connected for monitoring.</strong> Prices come from a third-party indicative feed, not your Valetax account. They may differ from broker quotes. This page does not yet calculate ICT signals or place trades.</div>
-<h2>Live watchlist</h2>
-<section class="grid" id="quotes">
-<div class="card" data-pair="EURUSD"><div class="pair">EURUSD</div><div class="price">Loading…</div><div class="meta">Waiting for quote</div></div>
-<div class="card" data-pair="GBPUSD"><div class="pair">GBPUSD</div><div class="price">Loading…</div><div class="meta">Waiting for quote</div></div>
-<div class="card" data-pair="USDCAD"><div class="pair">USDCAD</div><div class="price">Loading…</div><div class="meta">Waiting for quote</div></div>
-<div class="card" data-pair="NZDCHF"><div class="pair">NZDCHF</div><div class="price">Loading…</div><div class="meta">Waiting for quote</div></div>
-</section>
-<div class="small" id="updated" style="margin-top:10px">Waiting for first update…</div><button id="refresh">Refresh prices</button>
-<h2>Trading rules configured</h2><div class="card">
-<div class="kv"><span>Pairs</span><strong>4 selected</strong></div><div class="kv"><span>Monday</span><strong>NO TRADING</strong></div>
-<div class="kv"><span>NFP week</span><strong>Manual date block planned</strong></div><div class="kv"><span>Daily loss limit</span><strong>2 losing setups</strong></div>
-<div class="kv"><span>Entry</span><strong>First M15 FVG 50% retracement</strong></div></div>
-<footer>Data source: biquote public API. Forex quotes are indicative and may be stale when markets are closed. The feed's OHLC candles still need validation against your broker before using them for ICT calculations. This monitor is not a trading service. Never enter broker passwords here.</footer>
+<header class="top"><div><h1>JOJO BOT</h1><div class="muted">ICT strategy · candle data verification</div></div><div class="pill" id="status">● CONNECTING</div></header>
+<div class="notice"><strong>Stage 1 — Market data.</strong> This page checks M15, H1, H4 and D1 candles for your four pairs. It is a data monitor only: it does not yet confirm ICT setups, generate trade signals or place trades.</div>
+<div class="row"><h2>Multi-timeframe candles</h2><span class="muted">Closed candles only</span></div>
+<section class="grid" id="cards"></section>
+<button id="refresh">Refresh candle data</button>
+<div class="muted" id="updated">Waiting for first update…</div>
+<h2>What happens next</h2>
+<div class="card detail">
+1. Verify candle data for every pair and timeframe.<br>
+2. Calculate previous-day and previous-week highs/lows and confirmed swing levels.<br>
+3. Add your 4H sweep/BOS setup tracking and invalidation rules.<br>
+4. Add M15 sweep, MSS, displacement, FVG and first 50% retracement monitoring.<br>
+5. Test signals against historical candles before considering execution.
+</div>
+<footer>Source: biquote public OHLC API. Bars are built from mid prices and stamped in UTC. The current unfinished candle is excluded from the displayed last-closed candle. Daily bars can support weekly/monthly context aggregation, but the data must be checked against your Valetax broker before relying on levels. Public third-party data can differ from broker data.</footer>
 </main>
 <script>
 const pairs=['EURUSD','GBPUSD','USDCAD','NZDCHF'];
-const endpoint='https://biquote.io/api/latest?'+pairs.map(s=>'symbols='+s).join('&');
-const statusEl=document.getElementById('status'),updated=document.getElementById('updated');
-function fmt(n){return typeof n==='number'?n.toFixed(5):'—';}
-function showQuote(pair,q){const card=document.querySelector('[data-pair="'+pair+'"]');if(!card)return;const price=card.querySelector('.price'),meta=card.querySelector('.meta');
-if(!q){price.textContent='No quote';meta.textContent='Feed did not return this symbol';return;}
-price.textContent=fmt(q.mid);const stamp=q.timestamp?new Date(q.timestamp):null;
-const age=stamp&&!isNaN(stamp)?Math.max(0,Math.round((Date.now()-stamp.getTime())/1000)):null;
-const state=q.marketState==='closed'?'Market closed · last known quote':(age!==null&&age>300?'Quote may be stale':'Quote received');
-meta.textContent='Bid '+fmt(q.bid)+' · Ask '+fmt(q.ask)+' · '+state+(age!==null?' · '+age+'s old':'');}
-async function load(){statusEl.textContent='● UPDATING…';try{const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw new Error('Feed returned HTTP '+r.status);
-const data=await r.json();let found=0;for(const p of pairs){const q=data[p]||data[p.toLowerCase()];if(q){found++;showQuote(p,q);}else showQuote(p,null);}
-if(found===pairs.length){statusEl.textContent='● FEED CONNECTED';statusEl.style.color='var(--green)';statusEl.style.borderColor='#286344';}else{statusEl.textContent='● PARTIAL DATA';statusEl.style.color='var(--amber)';}
-updated.textContent='Last checked: '+new Date().toLocaleString()+' · auto-refresh every 30 seconds';
-}catch(e){statusEl.textContent='● FEED ERROR';statusEl.style.color='var(--red)';updated.textContent='Could not load prices: '+e.message+'. Tap Refresh to try again.';}}
-document.getElementById('refresh').addEventListener('click',load);load();setInterval(load,30000);
+const frames=[['15m','M15'],['1h','H1'],['4h','H4'],['1d','D1']];
+const cards=document.getElementById('cards');
+const status=document.getElementById('status');
+const updated=document.getElementById('updated');
+function makeCards(){
+ cards.innerHTML='';
+ for(const p of pairs)for(const [tf,label] of frames){
+  const d=document.createElement('div');d.className='card';d.id='c-'+p+'-'+tf;
+  d.innerHTML='<div class="row"><span class="pair">'+p+'</span><span class="tag">'+label+'</span></div><div class="price">Loading…</div><div class="detail">Requesting candles</div>';
+  cards.appendChild(d);
+ }
+}
+function fmt(x){return typeof x==='number'?x.toFixed(5):'—';}
+function render(p,tf,bars){
+ const el=document.getElementById('c-'+p+'-'+tf);
+ const price=el.querySelector('.price'),detail=el.querySelector('.detail');
+ if(!Array.isArray(bars)||!bars.length){price.textContent='No candles';detail.textContent='No bar data returned';return false;}
+ const closed=bars.filter(b=>!b.isOpen);
+ if(!closed.length){price.textContent='No closed candle';detail.textContent='Waiting for a candle to close';return false;}
+ const b=closed[0];
+ price.textContent='Close '+fmt(b.close);
+ const dt=b.openTime?new Date(b.openTime).toLocaleString():'Time unavailable';
+ detail.innerHTML='Open '+fmt(b.open)+' · High '+fmt(b.high)+'<br>Low '+fmt(b.low)+' · '+dt;
+ return true;
+}
+async function load(){
+ status.textContent='● LOADING CANDLES';let ok=0,total=0;
+ const jobs=[];
+ for(const p of pairs)for(const [tf] of frames){
+  jobs.push((async()=>{
+   total++;
+   try{
+    const url='https://biquote.io/api/'+p+'/ohlc?interval='+tf+'&limit=5';
+    const r=await fetch(url,{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    const bars=Array.isArray(data)?data:data.bars;
+    if(render(p,tf,bars))ok++;
+   }catch(e){
+    const el=document.getElementById('c-'+p+'-'+tf);
+    el.querySelector('.price').textContent='Feed error';
+    el.querySelector('.detail').textContent=e.message;
+   }
+  })());
+ }
+ await Promise.all(jobs);
+ status.textContent=ok===total?'● CANDLE DATA RECEIVED':ok?'● PARTIAL CANDLE DATA':'● DATA ERROR';
+ status.style.color=ok?'var(--green)':'var(--red)';
+ updated.textContent='Checked '+new Date().toLocaleString()+' · '+ok+' of '+total+' timeframe feeds returned a closed candle.';
+}
+makeCards();
+document.getElementById('refresh').addEventListener('click',load);
+load();
 </script></body></html>
