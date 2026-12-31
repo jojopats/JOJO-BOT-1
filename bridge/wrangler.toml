@@ -1,0 +1,11 @@
+name = "jojo-bot-bridge"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jojo-bot-bridge"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+DASHBOARD_ORIGIN = "https://jojopats.github.io"
