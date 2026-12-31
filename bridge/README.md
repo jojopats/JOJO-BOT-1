@@ -16,7 +16,7 @@ The dashboard read key must be entered by the owner in the dashboard at runtime;
 4. From a computer with Node.js and Wrangler installed, run:
    - npm install -g wrangler
    - wrangler login
-   - wrangler d1 execute jojo-bot-bridge --remote --file= schema.sql
+   - wrangler d1 execute jojo-bot-bridge --remote --file=schema.sql
    - wrangler secret put MT5_INGEST_KEY
    - wrangler secret put DASHBOARD_READ_KEY
    - wrangler deploy
