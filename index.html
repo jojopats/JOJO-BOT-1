@@ -22,7 +22,7 @@ const PAIRS=['EURUSD','GBPUSD','USDCAD','NZDCHF'], levels=document.getElementByI
 const statusEl=document.getElementById('status'), updated=document.getElementById('updated');
 const fmt=n=>Number.isFinite(n)?n.toFixed(5):'—';
 function makeCard(id,p,tag){let e=document.createElement('div');e.className='card';e.id=id;e.innerHTML='<div class="row"><b class="pair">'+p+'</b><span class="tag">'+tag+'</span></div><div class="detail">Loading…</div>';return e;}
-function parseBars(x){let a=Array.isArray(x)?x:x?.bars||x?.data||[];return a.map(b=>({open:+b.open,high:+b.high,low:+b.low,close:+b.close,time:+(b.openTime??b.timestamp??b.time),isOpen:!!b.isOpen})).filter(b=>[b.open,b.high,b.low,b.close,b.time].every(Number.isFinite)&&!b.isOpen).sort((a,b)=>a.time-b.time);}
+function parseBars(x){let a=Array.isArray(x)?x:x?.bars||x?.data||[];return a.map(b=>{let raw=b.openTime??b.timestamp??b.time;let t=typeof raw==='string'?Date.parse(raw):Number(raw);if(Number.isFinite(t)&&t>0&&t<1e12)t*=1000;return {open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),time:t,isOpen:b.isOpen===true};}).filter(b=>[b.open,b.high,b.low,b.close,b.time].every(Number.isFinite)&&!b.isOpen).sort((a,b)=>a.time-b.time);}
 async function getBars(p,tf,n){let r=await fetch('https://biquote.io/api/'+p+'/ohlc?interval='+tf+'&limit='+n,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return parseBars(await r.json());}
 function dateKey(t){return new Date(t).toISOString().slice(0,10);}
 function levelsFrom(d){let days=new Map();for(let b of d){let k=dateKey(b.time),v=days.get(k)||{high:-Infinity,low:Infinity};v.high=Math.max(v.high,b.high);v.low=Math.min(v.low,b.low);days.set(k,v);}
