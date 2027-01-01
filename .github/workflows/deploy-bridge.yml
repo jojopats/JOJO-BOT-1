@@ -48,8 +48,8 @@ jobs:
         run: |
           test -n "$MT5_INGEST_KEY" || (echo "Missing MT5_INGEST_KEY" && exit 1)
           test -n "$DASHBOARD_READ_KEY" || (echo "Missing DASHBOARD_READ_KEY" && exit 1)
-          printf '%s' "$MT5_INGEST_KEY" | npx wrangler secret put MT5_INGEST_KEY
-          printf '%s' "$DASHBOARD_READ_KEY" | npx wrangler secret put DASHBOARD_READ_KEY
+          printf '%s' "$MT5_INGEST_KEY" | npx wrangler secret put MT5_INGEST_KEY --config bridge/wrangler.toml
+          printf '%s' "$DASHBOARD_READ_KEY" | npx wrangler secret put DASHBOARD_READ_KEY --config bridge/wrangler.toml
 
       - name: Deploy Worker
         env:
